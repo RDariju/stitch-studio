@@ -1,0 +1,18 @@
+image: node:22
+
+stages:
+  - deploy
+
+pages:
+  stage: deploy
+  script:
+    - npm ci
+    - export NEXT_PUBLIC_BASE_PATH="$(node -e 'const url = process.env.CI_PAGES_URL; process.stdout.write(url ? new URL(url).pathname.replace(/\/$/, "") : "")')"
+    - npm run build
+    - mkdir -p public
+    - cp -r out/. public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
